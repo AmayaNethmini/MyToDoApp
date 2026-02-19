@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../widgets/task_tile.dart';
+import 'add_task_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
@@ -19,13 +20,12 @@ class _MyHomePageState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-
     _loadTasks();
   }
 
   Future<void> _loadTasks() async {
-    final getData = await SharedPreferences.getInstance();
-    final String? tasksList = getData.getString("tasks");
+    final prefs = await SharedPreferences.getInstance();
+    final String? tasksList = prefs.getString("tasks");
     if (tasksList != null) {
       final List decoded = jsonDecode(tasksList);
       setState(() {
@@ -40,8 +40,18 @@ class _MyHomePageState extends State<HomeScreen> {
     await prefs.setString('tasks', encoded);
   }
 
+  void _addTask(Task task) {
+    setState(() => _tasks.add(task));
+    _saveTasks();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final filteredTasks = _tasks
+        .where((task) =>
+            task.title.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .toList();
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -60,15 +70,31 @@ class _MyHomePageState extends State<HomeScreen> {
           ),
         ),
       ),
-      body: const Center(
-        child: Text(
-          "Hello, Flutter!",
-          style: TextStyle(fontSize: 24, color: Colors.blue),
-        ),
+      body: ListView.builder(
+        itemCount: filteredTasks.length,
+        itemBuilder: (context, index) {
+          final task = filteredTasks[index];
+          return TaskTile(
+            task: task,
+            onToggle: (value) {
+              setState(() => task.isDone = value!);
+              _saveTasks();
+            },
+          );
+        },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          print("Button pressed");
+        onPressed: () async {
+          final newTask = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AddTaskPage(),
+            ),
+          );
+
+          if (newTask != null) {
+            _addTask(newTask); // use the helper method
+          }
         },
         child: const Icon(Icons.add),
       ),
