@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../widgets/task_tile.dart';
 import 'add_task_page.dart';
+import 'edit_task_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
@@ -45,6 +46,11 @@ class _MyHomePageState extends State<HomeScreen> {
     _saveTasks();
   }
 
+  void _editTask(int index, String newTitle) {
+    setState(() => _tasks[index].title = newTitle);
+    _saveTasks();
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredTasks = _tasks
@@ -76,6 +82,13 @@ class _MyHomePageState extends State<HomeScreen> {
           final task = filteredTasks[index];
           return TaskTile(
             task: task,
+            onEdit: () async {
+              final newTitle = await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+              );
+              if (newTitle != null) _editTask(index, newTitle);
+            },
             onToggle: (value) {
               setState(() => task.isDone = value!);
               _saveTasks();
