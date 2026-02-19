@@ -5,12 +5,14 @@ class TaskTile extends StatelessWidget {
   final Task task;
   final ValueChanged<bool?>? onToggle;
   final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   const TaskTile({
     Key? key,
     required this.task,
     this.onToggle,
     this.onEdit,
+    this.onDelete,
   }) : super(key: key);
 
   @override
@@ -26,12 +28,21 @@ class TaskTile extends StatelessWidget {
           decoration: task.isDone ? TextDecoration.lineThrough : null,
         ),
       ),
-      trailing: onEdit != null
-          ? IconButton(
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min, // keeps row as small as possible
+        children: [
+          if (onEdit != null)
+            IconButton(
               onPressed: onEdit,
               icon: const Icon(Icons.edit),
-            )
-          : null,
+            ),
+          if (onDelete != null)
+            IconButton(
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete),
+            ),
+        ],
+      ),
     );
   }
 }
