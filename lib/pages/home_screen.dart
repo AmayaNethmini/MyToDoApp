@@ -51,6 +51,34 @@ class _MyHomePageState extends State<HomeScreen> {
     _saveTasks();
   }
 
+  void _deleteTask(int index) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Confirm Delete"),
+          content: Text("Delete task: ${_tasks[index].title}?"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _tasks.removeAt(index);
+                });
+                _saveTasks();
+                Navigator.of(context).pop();
+              },
+              child: const Text("Delete", style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredTasks = _tasks
@@ -77,25 +105,25 @@ class _MyHomePageState extends State<HomeScreen> {
         ),
       ),
       body: ListView.builder(
-        itemCount: filteredTasks.length,
-        itemBuilder: (context, index) {
-          final task = filteredTasks[index];
-          return TaskTile(
-            task: task,
-            onEdit: () async {
-              final newTitle = await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
-              );
-              if (newTitle != null) _editTask(index, newTitle);
-            },
-            onToggle: (value) {
-              setState(() => task.isDone = value!);
-              _saveTasks();
-            },
-          );
-        },
-      ),
+          itemCount: filteredTasks.length,
+          itemBuilder: (context, index) {
+            final task = filteredTasks[index];
+            return TaskTile(
+              task: task,
+              onEdit: () async {
+                final newTitle = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+                );
+                if (newTitle != null) _editTask(index, newTitle);
+              },
+              onDelete: () => _deleteTask(index),
+              onToggle: (value) {
+                setState(() => task.isDone = value!);
+                _saveTasks();
+              },
+            );
+          }),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
           final newTask = await Navigator.push(
